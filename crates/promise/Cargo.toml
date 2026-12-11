@@ -1,0 +1,18 @@
+[package]
+name = "php-http-promise"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+autotests = false
+description = "Port of php-http/promise: the Promise interface with fulfilled and rejected promises"
+
+[dependencies]
+php-value = { workspace = true }
+
+[lints]
+workspace = true
+
+[[test]]
+name = "main"
+path = "tests/main.rs"

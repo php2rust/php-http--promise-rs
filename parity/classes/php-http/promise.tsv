@@ -1,0 +1,4 @@
+# php-http/promise at fc85b1fba37c169a69a07ef0d5a8075770cc1f83: upstream file	classes	code lines	status	rust files
+src/FulfilledPromise.php	FulfilledPromise	31	ported	crates/promise/src/fulfilled_promise.rs
+src/Promise.php	Promise	10	ported	crates/promise/src/promise.rs
+src/RejectedPromise.php	RejectedPromise	31	ported	crates/promise/src/rejected_promise.rs

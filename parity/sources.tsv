@@ -1,0 +1,6 @@
+# rust file	package	upstream path	reference
+crates/promise/src/fulfilled_promise.rs	php-http/promise	src/FulfilledPromise.php	fc85b1fba37c169a69a07ef0d5a8075770cc1f83
+crates/promise/src/promise.rs	php-http/promise	src/Promise.php	fc85b1fba37c169a69a07ef0d5a8075770cc1f83
+crates/promise/src/rejected_promise.rs	php-http/promise	src/RejectedPromise.php	fc85b1fba37c169a69a07ef0d5a8075770cc1f83
+crates/promise/tests/fulfilled_promise_spec.rs	php-http/promise	spec/FulfilledPromiseSpec.php	fc85b1fba37c169a69a07ef0d5a8075770cc1f83
+crates/promise/tests/rejected_promise_spec.rs	php-http/promise	spec/RejectedPromiseSpec.php	fc85b1fba37c169a69a07ef0d5a8075770cc1f83
