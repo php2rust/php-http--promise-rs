@@ -15,7 +15,8 @@ use std::sync::Arc;
 use php_http_promise::{
     FULFILLED, FulfilledPromise, PROMISE_INTERFACE, Promise, REJECTED, RejectedPromise, callback,
 };
-use php_value::{PhpObject, Value};
+use php_value::object::Closure;
+use php_value::{PhpObject, Thrown, Value};
 
 use crate::support::{exception, same};
 
@@ -77,4 +78,41 @@ fn it_has_a_result() {
 #[test]
 fn it_does_not_unwrap_a_value() {
     assert_ne!(Value::from("result"), subject().wait(false).unwrap());
+}
+
+/// A PHP closure given to `then()` that throws: the rejected promise and
+/// what `wait()` throws have the same exception.
+#[test]
+fn a_php_closure_that_throws_rejects_with_its_exception() {
+    let exception = exception();
+    let Value::Object(object) = exception.clone() else {
+        panic!("an exception is an object");
+    };
+    let throws = Closure::throwing_object(move |_| Err(Thrown::from_object(object.clone())));
+
+    let promise = subject().call_method("then", &[throws]).unwrap().unwrap();
+    let Value::Object(promise) = promise else {
+        panic!("then() returns a promise");
+    };
+
+    assert!(promise.instance_of(PROMISE_INTERFACE));
+    let thrown = promise.call_method("wait", &[]).unwrap().unwrap_err();
+    assert_eq!("Exception", thrown.class);
+    assert!(same(&exception, &Value::Object(thrown.object.unwrap())));
+}
+
+/// An `\Error` is not caught by `then()`; thrown without an object, it keeps
+/// its class, message and code.
+#[test]
+fn a_php_closure_that_throws_without_an_object() {
+    let throws = Closure::throwing_object(|_| Err(Thrown::new("Error", "For test.", 3)));
+
+    let thrown = subject()
+        .call_method("then", &[throws])
+        .unwrap()
+        .unwrap_err();
+
+    assert_eq!("Error", thrown.class);
+    assert_eq!(b"For test.", thrown.message.as_bytes());
+    assert_eq!(3, thrown.code);
 }
