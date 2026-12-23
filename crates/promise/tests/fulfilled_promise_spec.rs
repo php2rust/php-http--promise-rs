@@ -88,9 +88,9 @@ fn a_php_closure_that_throws_rejects_with_its_exception() {
     let Value::Object(object) = exception.clone() else {
         panic!("an exception is an object");
     };
-    let throws = Closure::throwing_object(move |_| Err(Thrown::from_object(object.clone())));
+    let rejecter = Closure::throwing_object(move |_| Err(Thrown::from_object(object.clone())));
 
-    let promise = subject().call_method("then", &[throws]).unwrap().unwrap();
+    let promise = subject().call_method("then", &[rejecter]).unwrap().unwrap();
     let Value::Object(promise) = promise else {
         panic!("then() returns a promise");
     };
