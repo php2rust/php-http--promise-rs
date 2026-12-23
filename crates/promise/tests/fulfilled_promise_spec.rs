@@ -105,10 +105,10 @@ fn a_php_closure_that_throws_rejects_with_its_exception() {
 /// its class, message and code.
 #[test]
 fn a_php_closure_that_throws_without_an_object() {
-    let throws = Closure::throwing_object(|_| Err(Thrown::new("Error", "For test.", 3)));
+    let rejecter = Closure::throwing_object(|_| Err(Thrown::new("Error", "For test.", 3)));
 
     let thrown = subject()
-        .call_method("then", &[throws])
+        .call_method("then", &[rejecter])
         .unwrap()
         .unwrap_err();
 
