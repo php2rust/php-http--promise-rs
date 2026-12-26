@@ -1,6 +1,6 @@
 # php-http/promise
 
-Private workspace crate: a port of `php-http/promise` 1.3.1 (`fc85b1fb`),
+A port of `php-http/promise` 1.3.1 (`fc85b1fb`),
 the promise interface of HTTPlug, which symfony/http-client's
 `HttplugClient` uses. MIT; php-http/promise copyright PHP HTTP Team.
 Unofficial.

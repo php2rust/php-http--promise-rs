@@ -11,7 +11,8 @@
 use std::fmt;
 use std::sync::{Arc, Weak};
 
-use php_value::{PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value as php_value;
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value};
 
 use crate::fulfilled_promise::FulfilledPromise;
 use crate::promise::{
