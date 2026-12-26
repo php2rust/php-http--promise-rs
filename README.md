@@ -21,6 +21,9 @@ documented scope.
 
 An unofficial Rust port of [php-http/promise](https://github.com/php-http/promise) 1.3.1, the promise interface of HTTPlug with its fulfilled and rejected promises, which symfony/http-client's `HttplugClient` uses. The upstream revision is pinned in `parity/packages.tsv`; the [crate README](crates/promise/README.md) lists its contract and status.
 
+The differences from PHP, with their reasons and tests, are in
+[docs/differences.md](docs/differences.md).
+
 ## Checks
 
 There is no hosted CI. Run every gate locally, from any directory:

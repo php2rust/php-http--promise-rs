@@ -19,8 +19,9 @@ use std::any::Any;
 use std::sync::{Arc, Mutex};
 use std::{fmt, ptr};
 
-use php_value::object::Closure;
-use php_value::{Object, PhpObject, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value as php_value;
+use php2rs_compatibility_tools::value::object::Closure;
+use php2rs_compatibility_tools::value::{Object, PhpObject, Thrown, Value};
 
 use crate::fulfilled_promise::FulfilledPromise;
 use crate::rejected_promise::RejectedPromise;
@@ -162,21 +163,22 @@ fn type_error(message: String) -> Thrown {
     Thrown::new("TypeError", message, 0)
 }
 
-/// The thrown object as the [`Thrown`] of a PHP method call: its class,
-/// message (`getMessage()`) and code (`getCode()`).
+/// The thrown object as the [`Thrown`] of a PHP method call, which keeps
+/// the object ([`Thrown::from_object`]).
 pub fn to_thrown(value: &Value) -> Thrown {
     let Value::Object(object) = value else {
         return type_error("Can only throw objects".to_owned());
     };
-    let message = match object.call_method("getMessage", &[]) {
-        Some(Ok(Value::String(message))) => message,
-        _ => PhpString::default(),
-    };
-    let code = match object.call_method("getCode", &[]) {
-        Some(Ok(Value::Int(code))) => code,
-        _ => 0,
-    };
-    Thrown::new(object.class(), message, code)
+    Thrown::from_object(object.clone())
+}
+
+/// What a callable threw: the exception object, or one made from its class,
+/// message and code when it was thrown without.
+fn thrown_value(mut thrown: Thrown) -> Value {
+    thrown
+        .object
+        .take()
+        .map_or_else(|| Value::new_object(ThrownObject(thrown)), Value::Object)
 }
 
 /// A `?callable` argument: `null` is `None`; a closure or an object with
@@ -192,7 +194,9 @@ pub fn callable(value: &Value, position: usize, method: &str) -> Result<Option<C
             let object = Arc::clone(object);
             let any: Arc<dyn Any + Send + Sync> = Arc::clone(&object) as Arc<dyn Any + Send + Sync>;
             if let Ok(closure) = any.downcast::<Closure>() {
-                return Ok(Some(callback(move |value| Ok(closure.call(&[value])))));
+                return Ok(Some(callback(move |value| {
+                    closure.call(&[value]).map_err(thrown_value)
+                })));
             }
             if object
                 .methods()
@@ -202,7 +206,7 @@ pub fn callable(value: &Value, position: usize, method: &str) -> Result<Option<C
                 return Ok(Some(callback(move |value| {
                     match object.call_method("__invoke", &[value]) {
                         Some(Ok(result)) => Ok(result),
-                        Some(Err(thrown)) => Err(Value::new_object(ThrownObject(thrown))),
+                        Some(Err(thrown)) => Err(thrown_value(thrown)),
                         None => Ok(Value::Null),
                     }
                 })));
@@ -219,8 +223,8 @@ pub fn callable(value: &Value, position: usize, method: &str) -> Result<Option<C
     }
 }
 
-/// An exception an `__invoke()` call threw, as a PHP object: its class,
-/// message and code.
+/// An exception that a callable threw without its object: its class, message
+/// and code.
 #[derive(Debug)]
 struct ThrownObject(Thrown);
 

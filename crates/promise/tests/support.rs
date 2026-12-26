@@ -4,7 +4,7 @@
 
 use std::ptr;
 
-use php_value::{PhpArray, PhpObject, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Value};
 
 /// A PHP `\Exception`.
 #[derive(Debug)]

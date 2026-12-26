@@ -13,10 +13,10 @@
 
 use std::sync::Arc;
 
-use php_http_promise::{
+use php2rs_compatibility_tools::value::{PhpObject, Value};
+use php2rs_php_http_promise::{
     FULFILLED, FulfilledPromise, PROMISE_INTERFACE, Promise, REJECTED, RejectedPromise, callback,
 };
-use php_value::{PhpObject, Value};
 
 use crate::support::{exception, same};
 
