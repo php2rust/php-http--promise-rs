@@ -1,5 +1,27 @@
-//! Port of php-http/promise: the `Http\Promise\Promise` interface with its
-//! fulfilled and rejected promises.
+//! An unofficial Rust port of
+//! [php-http/promise](https://github.com/php-http/promise) 1.3.1: the promise
+//! interface of `HTTPlug`, with its fulfilled and rejected promises.
+//!
+//! ```
+//! use php2rs_compatibility_tools::value::Value;
+//! use php2rs_php_http_promise::{FulfilledPromise, Promise, State, callback};
+//!
+//! let promise = FulfilledPromise::new(Value::from(20));
+//! let next = promise.then(
+//!     Some(callback(|value| match value {
+//!         Value::Int(number) => Ok(Value::from(number + 1)),
+//!         other => Ok(other),
+//!     })),
+//!     None,
+//! )?;
+//! assert_eq!(next.get_state(), State::Fulfilled);
+//! assert_eq!(next.wait(true)?, Value::from(21));
+//! # Ok::<(), Value>(())
+//! ```
+//!
+//! The [list of differences from PHP][differences] is in the repository.
+//!
+//! [differences]: https://github.com/php2rust/php-http--promise-rs/blob/main/docs/differences.md
 //!
 //! Values and exceptions are PHP values ([`Value`](php2rs_compatibility_tools::value::Value)): a callback
 //! gets one and returns one, or throws one (`Err`). A promise is a PHP
