@@ -4,12 +4,40 @@
 
 _php2rust is an independent project. It is not affiliated with, or endorsed by, the authors of the original PHP software._
 
-# php-http/promise
+# php2rs-php-http-promise
 
-A port of `php-http/promise` 1.3.1 (`fc85b1fb`),
-the promise interface of HTTPlug, which symfony/http-client's
-`HttplugClient` uses. MIT; php-http/promise copyright PHP HTTP Team.
-Unofficial.
+An unofficial Rust port of
+[php-http/promise](https://github.com/php-http/promise) 1.3.1: the promise
+interface of HTTPlug, with its fulfilled and rejected promises.
+
+[Documentation](https://docs.rs/php2rs-php-http-promise) ·
+[Source](https://github.com/php2rust/php-http--promise-rs/tree/main/crates/promise) ·
+[Original PHP package](https://github.com/php-http/promise)
+
+```toml
+[dependencies]
+php2rs-php-http-promise = "0.1.0"
+php2rs-compatibility-tools = "0.1.0"
+```
+
+```rust
+use php2rs_compatibility_tools::value::Value;
+use php2rs_php_http_promise::{FulfilledPromise, Promise, State, callback};
+
+let promise = FulfilledPromise::new(Value::from(20));
+let next = promise.then(
+    Some(callback(|value| match value {
+        Value::Int(number) => Ok(Value::from(number + 1)),
+        other => Ok(other),
+    })),
+    None,
+)?;
+assert_eq!(next.get_state(), State::Fulfilled);
+assert_eq!(next.wait(true)?, Value::from(21));
+```
+
+Not affiliated with or endorsed by the PHP HTTP Team. MIT, as the original:
+see LICENSE and LICENSE-UPSTREAM for the licenses and copyright notices.
 
 ## Status
 
@@ -25,7 +53,7 @@ with phpspec, so the parity manifest lists the `it_*` examples of `spec/`
 
 ## Rust shape
 
-- Values and exceptions are PHP values (`php_value::Value`). A callback is
+- Values and exceptions are PHP values (`Value` of php2rs-compatibility-tools). A callback is
   `Fn(Value) -> Result<Value, Value>`; `Err` is the thrown object.
 - `then()` returns `Result`: it catches an `\Exception` (an object that is
   `instanceof \Exception`) and lets anything else (an `\Error`) through, as
