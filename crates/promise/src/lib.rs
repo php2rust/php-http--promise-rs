@@ -1,7 +1,7 @@
 //! Port of php-http/promise: the `Http\Promise\Promise` interface with its
 //! fulfilled and rejected promises.
 //!
-//! Values and exceptions are PHP values ([`php_value::Value`]): a callback
+//! Values and exceptions are PHP values ([`Value`](php2rs_compatibility_tools::value::Value)): a callback
 //! gets one and returns one, or throws one (`Err`). A promise is a PHP
 //! object too, so it can be the value of another promise.
 //!
